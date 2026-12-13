@@ -61,7 +61,10 @@ export default async function GradePage({ params }: { params: Promise<{ id: stri
           </p>
           {assignment.description && <p className="mt-2 whitespace-pre-line text-slate-700">{assignment.description}</p>}
         </div>
-        <DeleteButton id={assignment.id} title={assignment.title} redirectTo="/quan-tri/bai-tap" />
+        <div className="flex items-center gap-2">
+          <Link href={`/quan-tri/bai-tap/${assignment.id}/sua`} className="btn-ghost !px-3 !py-1.5 text-xs">Sửa bài</Link>
+          <DeleteButton id={assignment.id} title={assignment.title} redirectTo="/quan-tri/bai-tap" />
+        </div>
       </div>
 
       <BulkDownload assignmentId={assignment.id} title={assignment.title} />

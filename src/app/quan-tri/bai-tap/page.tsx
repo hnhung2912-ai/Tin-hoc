@@ -49,6 +49,7 @@ export default async function AssignmentsAdmin() {
                 Đã nộp {submitted.get(a.id) ?? 0}/{total.get(a.class_id) ?? 0}
               </span>
               <Link href={`/quan-tri/bai-tap/${a.id}`} className="btn-primary !px-3 !py-1.5 text-xs">Chấm bài</Link>
+              <Link href={`/quan-tri/bai-tap/${a.id}/sua`} className="btn-ghost !px-3 !py-1.5 text-xs">Sửa</Link>
               <DeleteButton id={a.id} title={a.title} />
             </div>
           </div>
