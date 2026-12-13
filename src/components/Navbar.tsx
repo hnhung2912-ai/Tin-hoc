@@ -28,7 +28,7 @@ export default function Navbar({ user }: { user: NavUser }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-extrabold text-brand-700" onClick={() => setOpen(false)}>
           <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500 text-lg text-white">{"</>"}</span>
-          <span className="leading-tight">Tin học số<span className="block text-xs font-medium text-slate-500">THCS</span></span>
+       <span className="leading-tight">Tin học số<span className="block text-xs font-medium text-slate-500">Dành cho học sinh THCS</span></span>
         </Link>
 
         {/* Menu máy tính */}
