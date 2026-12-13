@@ -5,7 +5,7 @@ import ChatFab from "@/components/ChatFab";
 import { getProfile } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Tin học THCS – Nộp bài, ôn tập, kiểm tra",
+  title: "Tin học số",
   description: "Nộp bài thực hành, ôn tập bằng trò chơi, kiểm tra 15 phút và hỏi đáp với trợ lý AI môn Tin học.",
 };
 
