@@ -11,7 +11,6 @@ export default async function AdminHome() {
   ]);
 
   const upcoming = [
-    ["Giao bài và chấm bài", "bước 2"],
     ["Ngân hàng câu hỏi, tạo đề 15 phút", "bước 3"],
     ["Quản lý trò chơi", "bước 4"],
     ["Nhật ký chatbot", "bước 5"],
@@ -31,6 +30,9 @@ export default async function AdminHome() {
           Quản lý lớp và học sinh <span aria-hidden>→</span>
         </Link>
       </div>
+      <Link href="/quan-tri/bai-tap" className="panel mt-4 flex items-center justify-between font-semibold text-brand-700 hover:border-brand-500">
+        Giao bài và chấm bài <span aria-hidden>→</span>
+      </Link>
 
       <h2 className="mt-10 text-lg font-bold">Sắp có</h2>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
