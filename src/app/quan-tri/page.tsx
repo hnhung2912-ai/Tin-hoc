@@ -14,7 +14,6 @@ export default async function AdminHome() {
     ["Ngân hàng câu hỏi, tạo đề 15 phút", "bước 3"],
     ["Quản lý trò chơi", "bước 4"],
     ["Nhật ký chatbot", "bước 5"],
-    ["Đăng kiến thức trọng tâm", "bước 6"],
     ["Thống kê và xuất bảng điểm Excel", "bước 7"],
   ];
 
@@ -32,6 +31,9 @@ export default async function AdminHome() {
       </div>
       <Link href="/quan-tri/bai-tap" className="panel mt-4 flex items-center justify-between font-semibold text-brand-700 hover:border-brand-500">
         Giao bài và chấm bài <span aria-hidden>→</span>
+      </Link>
+      <Link href="/quan-tri/kien-thuc" className="panel mt-4 flex items-center justify-between font-semibold text-brand-700 hover:border-brand-500">
+        Soạn kiến thức trọng tâm <span aria-hidden>→</span>
       </Link>
 
       <h2 className="mt-10 text-lg font-bold">Sắp có</h2>
