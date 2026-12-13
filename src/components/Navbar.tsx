@@ -27,7 +27,7 @@ export default function Navbar({ user }: { user: NavUser }) {
     <header className="sticky top-0 z-40 border-b border-brand-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-extrabold text-brand-700" onClick={() => setOpen(false)}>
-          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500 text-lg text-white">{"</>"}</span>
+<span aria-hidden className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500 text-white"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></svg></span>
        <span className="leading-tight">Tin học số<span className="block text-xs font-medium text-slate-500">Dành cho học sinh THCS</span></span>
         </Link>
 
