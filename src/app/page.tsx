@@ -30,7 +30,7 @@ export default async function Home() {
               ) : (
                 <Link href="/login" className="btn-sun">Đăng nhập để bắt đầu</Link>
               )}
-              {profile && <Link href="/tro-choi" className="btn bg-white/10 text-white hover:bg-white/20">Chơi ôn tập</Link>}
+              {profile && <Link href="/tro-choi" className="btn bg-white/10 text-white hover:bg-white/20">Ôn tập</Link>}
             </div>
           </div>
 
