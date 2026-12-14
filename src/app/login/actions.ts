@@ -18,7 +18,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     email: toLoginEmail(account),
     password,
   });
-    if (error) return { error: `Không đăng nhập được. Chi tiết: ${error.message}` };
+  if (error) return { error: "Sai mã học sinh hoặc mật khẩu. Em kiểm tra lại, hoặc nhờ thầy/cô đặt lại mật khẩu." };
 
   // Chỉ cho chuyển hướng trong nội bộ site
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");

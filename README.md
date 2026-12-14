@@ -4,11 +4,11 @@ Next.js 15 + Supabase, triển khai trên Vercel.
 
 ## Trạng thái các bước
 - [x] Bước 1: khung giao diện, đăng nhập, phân quyền, quản lý lớp (nhập Excel, đặt lại mật khẩu)
-- [ ] Bước 2: nộp bài thực hành
+- [x] Bước 2: giao bài, nộp bài thực hành, chấm bài, sửa bài đã giao
 - [ ] Bước 3: kiểm tra 15 phút
 - [ ] Bước 4: trò chơi ôn tập
 - [ ] Bước 5: chatbot
-- [ ] Bước 6: kiến thức trọng tâm
+- [x] Bước 6: kiến thức trọng tâm (bài học, file đính kèm, câu hỏi nhanh, tạo câu hỏi bằng AI)
 - [ ] Bước 7: thống kê, xuất bảng điểm
 
 ## Cài đặt lần đầu
@@ -28,3 +28,15 @@ Next.js 15 + Supabase, triển khai trên Vercel.
 - Học sinh: mã học sinh + mật khẩu (hệ thống tự ghép thành email nội bộ `mã@STUDENT_EMAIL_DOMAIN`, không gửi email thật).
 - Giáo viên: email + mật khẩu.
 - Lớp của học sinh lấy từ file Excel, nên màn hình đăng nhập không cần chọn lớp.
+
+## Cập nhật cơ sở dữ liệu (chạy lần lượt trong Supabase → SQL Editor)
+1. `supabase/schema.sql` (bước 1)
+2. `supabase/step2.sql` (bước 2: bài tập, bài nộp, kho file)
+3. `supabase/step6.sql` (bước 6: bài học, file đính kèm)
+4. `supabase/step6b.sql` (câu hỏi nhanh)
+
+## Biến môi trường trên Vercel
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (khóa `sb_publishable_...`, loại Config)
+- `SUPABASE_SERVICE_ROLE_KEY` (khóa `sb_secret_...`, loại Secret, tuyệt đối không đặt tiền tố NEXT_PUBLIC_)
+- `STUDENT_EMAIL_DOMAIN`
+- Tùy chọn: `ANTHROPIC_API_KEY` (nút AI tự tạo câu hỏi; không có thì dùng cách dán từ Claude chat)
