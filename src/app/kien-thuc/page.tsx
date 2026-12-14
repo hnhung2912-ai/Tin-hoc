@@ -9,7 +9,7 @@ type Row = {
   grade: number;
   topic: string;
   summary: string;
-  flashcards: { count: number }[];
+  lesson_questions: { count: number }[];
   lesson_files: { count: number }[];
 };
 
@@ -20,7 +20,7 @@ export default async function KnowledgePage() {
   const [{ data }, { data: marks }] = await Promise.all([
     supabase
       .from("lessons")
-      .select("id, title, grade, topic, summary, flashcards(count), lesson_files(count)")
+      .select("id, title, grade, topic, summary, lesson_questions(count), lesson_files(count)")
       .eq("published", true)
       .order("grade")
       .order("topic")
@@ -35,7 +35,7 @@ export default async function KnowledgePage() {
     grade: r.grade,
     topic: r.topic,
     summary: r.summary,
-    cards: r.flashcards?.[0]?.count ?? 0,
+    questions: r.lesson_questions?.[0]?.count ?? 0,
     files: r.lesson_files?.[0]?.count ?? 0,
   }));
 

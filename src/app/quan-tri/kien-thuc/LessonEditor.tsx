@@ -14,9 +14,13 @@ export type EditorInitial = {
   summary: string;
   content: string;
   published: boolean;
-  cards: { front: string; back: string }[];
+  questions: QuizQ[];
   files: ExistingFile[];
 };
+export type QuizQ = { question: string; options: string[]; correct: number; explanation: string };
+const LETTERS = ["A", "B", "C", "D"];
+const emptyQ = (): QuizQ => ({ question: "", options: ["", "", "", ""], correct: 0, explanation: "" });
+const pad4 = (o: string[]) => [...o, "", "", "", ""].slice(0, 4);
 
 const BUCKET = "knowledge";
 const ACCEPT = Object.values(KIND_INFO)
@@ -31,7 +35,7 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
   const [topic, setTopic] = useState(initial?.topic ?? "");
   const [summary, setSummary] = useState(initial?.summary ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
-  const [cardsText, setCardsText] = useState((initial?.cards ?? []).map((c) => `${c.front} | ${c.back}`).join("\n"));
+  const [qs, setQs] = useState<QuizQ[]>((initial?.questions ?? []).map((q) => ({ ...q, options: pad4(q.options) })));
   const [published, setPublished] = useState(initial?.published ?? true);
   const [existing, setExisting] = useState<ExistingFile[]>(initial?.files ?? []);
   const [pending, setPending] = useState<File[]>([]);
@@ -58,32 +62,39 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
     setPending((p) => [...p, ...ok]);
   }
 
-  function parseCards() {
-    const cards: { front: string; back: string }[] = [];
-    const lines = cardsText.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) continue;
-      const idx = line.indexOf("|");
-      const front = idx < 0 ? "" : line.slice(0, idx).trim();
-      const back = idx < 0 ? "" : line.slice(idx + 1).trim();
-      if (!front || !back) throw new Error(`Thẻ ghi nhớ dòng ${i + 1} chưa đúng dạng "Mặt trước | Mặt sau".`);
-      if (front.length > 300 || back.length > 600) throw new Error(`Thẻ ghi nhớ dòng ${i + 1} quá dài.`);
-      cards.push({ front, back });
-    }
-    if (cards.length > 200) throw new Error("Tối đa 200 thẻ cho mỗi bài.");
-    return cards;
+  function setQ(i: number, patch: Partial<QuizQ>) {
+    setQs((list) => list.map((q, n) => (n === i ? { ...q, ...patch } : q)));
+  }
+  function setOpt(i: number, k: number, value: string) {
+    setQs((list) => list.map((q, n) => (n === i ? { ...q, options: q.options.map((o, m) => (m === k ? value : o)) } : q)));
+  }
+
+  /** Kiểm tra và chuyển các câu hỏi sang dạng lưu: bỏ ô đáp án trống, tính lại vị trí đáp án đúng */
+  function parseQuestions() {
+    if (qs.length > 30) throw new Error("Tối đa 30 câu hỏi cho mỗi bài.");
+    return qs.map((q, i) => {
+      const text = q.question.trim();
+      if (!text) throw new Error(`Câu ${i + 1}: chưa nhập nội dung câu hỏi.`);
+      const kept: { t: string; ok: boolean }[] = [];
+      q.options.forEach((o, k) => {
+        if (o.trim()) kept.push({ t: o.trim().slice(0, 200), ok: k === q.correct });
+      });
+      if (kept.length < 2) throw new Error(`Câu ${i + 1}: cần ít nhất 2 đáp án.`);
+      const correct = kept.findIndex((k) => k.ok);
+      if (correct < 0) throw new Error(`Câu ${i + 1}: ô được chọn là đáp án đúng đang để trống.`);
+      return { question: text.slice(0, 400), options: kept.map((k) => k.t), correct_index: correct, explanation: q.explanation.trim().slice(0, 400) };
+    });
   }
 
   async function save() {
     setError("");
     setStatus("");
     if (!title.trim()) return setError("Hãy nhập tên bài học.");
-    let cards: { front: string; back: string }[];
+    let questions: ReturnType<typeof parseQuestions>;
     try {
-      cards = parseCards();
+      questions = parseQuestions();
     } catch (e) {
-      return setError(e instanceof Error ? e.message : "Thẻ ghi nhớ chưa đúng.");
+      return setError(e instanceof Error ? e.message : "Câu hỏi chưa đúng.");
     }
 
     setBusy(true);
@@ -110,14 +121,14 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
         setLessonId(id);
       }
 
-      setStatus("Đang lưu thẻ ghi nhớ…");
-      const { error: dErr } = await supabase.from("flashcards").delete().eq("lesson_id", id);
-      if (dErr) throw new Error("Không cập nhật được thẻ: " + dErr.message);
-      if (cards.length) {
+      setStatus("Đang lưu câu hỏi…");
+      const { error: dErr } = await supabase.from("lesson_questions").delete().eq("lesson_id", id);
+      if (dErr) throw new Error("Không cập nhật được câu hỏi: " + dErr.message);
+      if (questions.length) {
         const { error: iErr } = await supabase
-          .from("flashcards")
-          .insert(cards.map((c, i) => ({ lesson_id: id, front: c.front, back: c.back, position: i })));
-        if (iErr) throw new Error("Không lưu được thẻ: " + iErr.message);
+          .from("lesson_questions")
+          .insert(questions.map((q, i) => ({ lesson_id: id, ...q, position: i })));
+        if (iErr) throw new Error("Không lưu được câu hỏi: " + iErr.message);
       }
 
       const left = [...pending];
@@ -213,17 +224,68 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
         </details>
       </section>
 
-      <section className="panel space-y-3">
-        <label htmlFor="cards" className="label">Thẻ ghi nhớ (mỗi dòng một thẻ)</label>
-        <textarea
-          id="cards"
-          rows={7}
-          className="input font-mono text-sm"
-          value={cardsText}
-          onChange={(e) => setCardsText(e.target.value)}
-          placeholder={"CPU là gì? | Bộ xử lý trung tâm, \"bộ não\" của máy tính\nRAM dùng để làm gì? | Lưu tạm dữ liệu đang được xử lý"}
-        />
-        <p className="text-xs text-slate-500">Dạng: <code>Mặt trước | Mặt sau</code>. Để trống nếu bài này không cần thẻ.</p>
+      <section className="panel space-y-4">
+        <div>
+          <h2 className="label !mb-0">Câu hỏi nhanh (trắc nghiệm)</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Học sinh làm sau khi đọc bài, biết đúng sai ngay. Mỗi câu có 2 đến 4 đáp án, chọn nút tròn ở đáp án đúng. Ô đáp án nào không dùng thì để trống.
+          </p>
+        </div>
+
+        {qs.map((q, i) => (
+          <fieldset key={i} className="rounded-2xl border border-brand-200 p-4">
+            <legend className="px-2 font-bold text-brand-700">Câu {i + 1}</legend>
+            <label htmlFor={`q-${i}`} className="sr-only">Nội dung câu {i + 1}</label>
+            <textarea
+              id={`q-${i}`}
+              rows={2}
+              maxLength={400}
+              className="input"
+              placeholder="Nội dung câu hỏi"
+              value={q.question}
+              onChange={(e) => setQ(i, { question: e.target.value })}
+            />
+            <div className="mt-3 space-y-2">
+              {q.options.map((o, k) => (
+                <div key={k} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name={`correct-${i}`}
+                    checked={q.correct === k}
+                    onChange={() => setQ(i, { correct: k })}
+                    aria-label={`Chọn đáp án ${LETTERS[k]} là đáp án đúng của câu ${i + 1}`}
+                    className="h-5 w-5 shrink-0"
+                  />
+                  <span className="w-5 font-bold text-slate-600">{LETTERS[k]}.</span>
+                  <input
+                    className="input !py-2"
+                    maxLength={200}
+                    value={o}
+                    onChange={(e) => setOpt(i, k, e.target.value)}
+                    aria-label={`Đáp án ${LETTERS[k]} của câu ${i + 1}`}
+                    placeholder={k < 2 ? "Đáp án" : "Đáp án (có thể bỏ trống)"}
+                  />
+                </div>
+              ))}
+            </div>
+            <label htmlFor={`ex-${i}`} className="sr-only">Giải thích câu {i + 1}</label>
+            <input
+              id={`ex-${i}`}
+              className="input mt-3 !py-2"
+              maxLength={400}
+              placeholder="Giải thích ngắn khi học sinh trả lời (không bắt buộc)"
+              value={q.explanation}
+              onChange={(e) => setQ(i, { explanation: e.target.value })}
+            />
+            <button type="button" className="mt-3 text-sm text-red-700 underline" onClick={() => setQs((l) => l.filter((_, n) => n !== i))}>
+              Xóa câu này
+            </button>
+          </fieldset>
+        ))}
+
+        <button type="button" className="btn-ghost" onClick={() => setQs((l) => [...l, emptyQ()])} disabled={qs.length >= 30}>
+          + Thêm câu hỏi
+        </button>
       </section>
 
       <section className="panel space-y-3">

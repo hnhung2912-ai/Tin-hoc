@@ -16,8 +16,8 @@ export default async function EditLesson({ params }: { params: Promise<{ id: str
     .maybeSingle();
   if (!lesson) notFound();
 
-  const [{ data: cards }, { data: files }, { data: all }] = await Promise.all([
-    supabase.from("flashcards").select("front, back").eq("lesson_id", id).order("position"),
+  const [{ data: questions }, { data: files }, { data: all }] = await Promise.all([
+    supabase.from("lesson_questions").select("question, options, correct_index, explanation").eq("lesson_id", id).order("position"),
     supabase.from("lesson_files").select("id, file_path, file_name, file_size").eq("lesson_id", id).order("created_at"),
     supabase.from("lessons").select("topic").limit(500),
   ]);
@@ -31,7 +31,7 @@ export default async function EditLesson({ params }: { params: Promise<{ id: str
         topics={topics}
         initial={{
           ...lesson,
-          cards: (cards ?? []) as { front: string; back: string }[],
+          questions: ((questions ?? []) as { question: string; options: string[]; correct_index: number; explanation: string }[]).map((q) => ({ question: q.question, options: q.options, correct: q.correct_index, explanation: q.explanation })),
           files: (files ?? []) as ExistingFile[],
         }}
       />

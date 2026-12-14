@@ -10,7 +10,7 @@ export type LessonItem = {
   grade: number;
   topic: string;
   summary: string;
-  cards: number;
+  questions: number;
   files: number;
 };
 
@@ -115,7 +115,7 @@ export default function LessonList({
               {l.summary && <p className="mt-2 line-clamp-3 text-slate-600">{l.summary}</p>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                 <p className="flex gap-2 text-xs text-slate-500">
-                  {l.cards > 0 && <span className="rounded-full bg-brand-50 px-2 py-0.5">🃏 {l.cards} thẻ</span>}
+                  {l.questions > 0 && <span className="rounded-full bg-brand-50 px-2 py-0.5">❓ {l.questions} câu hỏi</span>}
                   {l.files > 0 && <span className="rounded-full bg-brand-50 px-2 py-0.5">📎 {l.files} tệp</span>}
                 </p>
                 {canBookmark && (

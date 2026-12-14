@@ -11,7 +11,7 @@ type Row = {
   topic: string;
   published: boolean;
   updated_at: string;
-  flashcards: { count: number }[];
+  lesson_questions: { count: number }[];
   lesson_files: { count: number }[];
 };
 
@@ -20,7 +20,7 @@ export default async function LessonsAdmin() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("lessons")
-    .select("id, title, grade, topic, published, updated_at, flashcards(count), lesson_files(count)")
+    .select("id, title, grade, topic, published, updated_at, lesson_questions(count), lesson_files(count)")
     .order("grade")
     .order("topic")
     .order("title")
@@ -46,7 +46,7 @@ export default async function LessonsAdmin() {
               <Link href={`/kien-thuc/${r.id}`} className="text-lg font-bold text-brand-700 hover:underline">{r.title}</Link>
               <p className="text-sm text-slate-600">
                 Lớp {r.grade}
-                {r.topic && ` · ${r.topic}`} · {r.flashcards?.[0]?.count ?? 0} thẻ · {r.lesson_files?.[0]?.count ?? 0} tệp · sửa {fmtDateTime(r.updated_at)}
+                {r.topic && ` · ${r.topic}`} · {r.lesson_questions?.[0]?.count ?? 0} câu hỏi · {r.lesson_files?.[0]?.count ?? 0} tệp · sửa {fmtDateTime(r.updated_at)}
               </p>
             </div>
             <div className="flex items-center gap-2">

@@ -6,7 +6,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { formatSize } from "@/lib/files";
 import RichText from "@/lib/richtext";
 import BookmarkButton from "../BookmarkButton";
-import FlashcardDeck from "./FlashcardDeck";
+import QuickQuiz, { type QuizQuestion } from "./QuickQuiz";
 
 type FileRow = { id: string; file_path: string; file_name: string; file_size: number | null; is_image: boolean; is_video: boolean };
 
@@ -22,9 +22,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     .maybeSingle();
   if (!lesson) notFound();
 
-  const [{ data: fileData }, { data: cards }, { data: mark }] = await Promise.all([
+  const [{ data: fileData }, { data: questions }, { data: mark }] = await Promise.all([
     supabase.from("lesson_files").select("id, file_path, file_name, file_size, is_image, is_video").eq("lesson_id", id).order("created_at"),
-    supabase.from("flashcards").select("front, back").eq("lesson_id", id).order("position"),
+    supabase.from("lesson_questions").select("question, options, correct_index, explanation").eq("lesson_id", id).order("position"),
     supabase.from("lesson_bookmarks").select("lesson_id").eq("lesson_id", id).maybeSingle(),
   ]);
 
@@ -112,7 +112,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
-      <FlashcardDeck cards={(cards ?? []) as { front: string; back: string }[]} />
+      <QuickQuiz questions={(questions ?? []) as QuizQuestion[]} />
     </article>
   );
 }
