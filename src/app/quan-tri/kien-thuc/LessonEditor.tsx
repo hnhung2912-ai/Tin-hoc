@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { buildChatPrompt, extractJson, sanitizeQuestions } from "@/lib/quiz-gen";
 import { extOf, formatSize, kindOfExt, maxBytes, safeName, KIND_INFO } from "@/lib/files";
 
 export type ExistingFile = { id: string; file_path: string; file_name: string; file_size: number | null };
@@ -40,6 +41,11 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
   const [existing, setExisting] = useState<ExistingFile[]>(initial?.files ?? []);
   const [pending, setPending] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+  const [aiCount, setAiCount] = useState("5");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [manualPrompt, setManualPrompt] = useState("");
+  const [aiMsg, setAiMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
@@ -60,6 +66,60 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
       ok.push(f);
     }
     setPending((p) => [...p, ...ok]);
+  }
+
+  async function copyPrompt() {
+    setAiMsg(null);
+    setManualPrompt("");
+    if ((content + summary).trim().length < 150) return setAiMsg({ ok: false, text: "Hãy nhập nội dung bài dài hơn (ít nhất vài câu) trước khi sao chép lời nhắn." });
+    const text = buildChatPrompt({ title, grade: Number(grade), topic, summary, content }, Number(aiCount));
+    try {
+      await navigator.clipboard.writeText(text);
+      setAiMsg({ ok: true, text: "Đã sao chép lời nhắn. Mở claude.ai, dán vào ô chat, gửi đi, rồi chép toàn bộ câu trả lời và dán vào ô bên dưới." });
+    } catch {
+      setManualPrompt(text);
+      setAiMsg({ ok: false, text: "Trình duyệt không cho sao chép tự động. Hãy chọn hết lời nhắn trong ô bên dưới và sao chép bằng Ctrl+C." });
+    }
+  }
+
+  function importPasted() {
+    setAiMsg(null);
+    const room = Math.max(0, 30 - qs.length);
+    const got = sanitizeQuestions(extractJson(pasteText), room);
+    if (got.length === 0)
+      return setAiMsg({ ok: false, text: room === 0 ? "Bài đã đủ 30 câu." : "Chưa đọc được câu hỏi nào. Hãy chép TOÀN BỘ câu trả lời của Claude (từ dấu { đến dấu }) rồi dán lại." });
+    setQs((l) => [...l, ...got.map((q) => ({ question: q.question, options: pad4(q.options), correct: q.correct_index, explanation: q.explanation }))]);
+    setPasteText("");
+    setAiMsg({ ok: true, text: `Đã thêm ${got.length} câu ở bên dưới. Hãy đọc lại từng câu, sửa nếu cần rồi bấm "Lưu bài".` });
+  }
+
+  async function generate() {
+    setAiMsg(null);
+    const n = Number(aiCount);
+    if ((content + summary).trim().length < 150) return setAiMsg({ ok: false, text: "Hãy nhập nội dung bài dài hơn (ít nhất vài câu) để AI có cơ sở tạo câu hỏi." });
+    if (qs.length + n > 30) return setAiMsg({ ok: false, text: "Mỗi bài tối đa 30 câu. Hãy xóa bớt câu cũ hoặc chọn số câu ít hơn." });
+    setAiBusy(true);
+    try {
+      const res = await fetch("/api/admin/generate-questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, grade: Number(grade), topic, summary, content, count: n }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Không tạo được câu hỏi.");
+      const added = (data.questions as { question: string; options: string[]; correct_index: number; explanation: string }[]).map((q) => ({
+        question: q.question,
+        options: pad4(q.options),
+        correct: q.correct_index,
+        explanation: q.explanation,
+      }));
+      setQs((l) => [...l, ...added]);
+      setAiMsg({ ok: true, text: `Đã thêm ${added.length} câu ở bên dưới. Hãy đọc lại từng câu, sửa nếu cần rồi bấm "Lưu bài".` });
+    } catch (e) {
+      setAiMsg({ ok: false, text: e instanceof Error ? e.message : "Có lỗi xảy ra." });
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   function setQ(i: number, patch: Partial<QuizQ>) {
@@ -230,6 +290,51 @@ export default function LessonEditor({ initial, topics }: { initial?: EditorInit
           <p className="mt-1 text-sm text-slate-600">
             Học sinh làm sau khi đọc bài, biết đúng sai ngay. Mỗi câu có 2 đến 4 đáp án, chọn nút tròn ở đáp án đúng. Ô đáp án nào không dùng thì để trống.
           </p>
+        </div>
+
+        <div className="rounded-2xl bg-brand-50 p-4">
+          <p className="font-bold text-brand-700">✨ Tạo câu hỏi tự động bằng AI</p>
+          <p className="mt-1 text-sm text-slate-600">AI đọc nội dung bài ở trên và soạn câu hỏi nháp. Câu hỏi chỉ được lưu khi bạn bấm "Lưu bài", nên bạn có thể sửa hoặc xóa trước.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <label htmlFor="aiCount" className="text-sm font-medium">Số câu</label>
+            <select id="aiCount" value={aiCount} onChange={(e) => setAiCount(e.target.value)} className="input !w-24 !py-2">
+              {[3, 5, 8, 10].map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+            <button type="button" className="btn-primary" onClick={generate} disabled={aiBusy || busy}>
+              {aiBusy ? "AI đang soạn (khoảng 10–40 giây)…" : "Tạo câu hỏi từ nội dung bài"}
+            </button>
+          </div>
+          <div role="status" aria-live="polite">
+            {aiMsg && (
+              <p className={`mt-3 rounded-lg p-2.5 text-sm ${aiMsg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{aiMsg.text}</p>
+            )}
+          </div>
+
+          <details className="mt-4 rounded-xl border border-brand-200 bg-white p-3" open>
+            <summary className="cursor-pointer font-semibold text-brand-700">Cách miễn phí: dùng Claude chat rồi dán kết quả vào đây</summary>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+              <li>
+                Chọn số câu ở trên, bấm <button type="button" className="font-semibold text-brand-600 underline" onClick={copyPrompt}>Sao chép lời nhắn</button>.
+              </li>
+              <li>Mở claude.ai, dán lời nhắn vào ô chat và gửi. Chờ Claude trả lời.</li>
+              <li>Chép toàn bộ câu trả lời của Claude, dán vào ô dưới rồi bấm "Thêm vào câu hỏi".</li>
+            </ol>
+            {manualPrompt && (
+              <textarea readOnly rows={6} value={manualPrompt} onFocus={(e) => e.currentTarget.select()} aria-label="Lời nhắn cần sao chép" className="input mt-3 font-mono text-xs" />
+            )}
+            <label htmlFor="paste" className="sr-only">Dán câu trả lời của Claude</label>
+            <textarea
+              id="paste"
+              rows={5}
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              placeholder='Dán câu trả lời của Claude vào đây (bắt đầu bằng {"questions": ...)'
+              className="input mt-3 font-mono text-xs"
+            />
+            <button type="button" className="btn-ghost mt-2" onClick={importPasted} disabled={!pasteText.trim()}>Thêm vào câu hỏi</button>
+          </details>
         </div>
 
         {qs.map((q, i) => (
