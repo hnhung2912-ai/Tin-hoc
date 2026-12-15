@@ -7,7 +7,7 @@ import { GAME_LABELS, parseCrossword, parseMatch, parseOrder, type GameType } fr
 
 export type GameInitial = { id: string; title: string; type: GameType; grade: number; topic: string; published: boolean; text: string; count: number; seconds: number };
 
-const HELP: Record<Exclude<GameType, "quiz">, { label: string; placeholder: string; tip: string }> = {
+const HELP: Record<Exclude<GameType, "quiz" | "link">, { label: string; placeholder: string; tip: string }> = {
   match: {
     label: "Các cặp ghép (mỗi dòng một cặp)",
     placeholder: "CPU | Bộ xử lý trung tâm của máy tính\nRAM | Bộ nhớ tạm, mất dữ liệu khi tắt máy\nỔ cứng | Nơi lưu dữ liệu lâu dài",
@@ -76,7 +76,7 @@ export default function GameEditor({ initial }: { initial?: GameInitial }) {
           <div>
             <label className="label" htmlFor="type">Loại trò chơi</label>
             <select id="type" className="input" value={type} disabled={editing} onChange={(e) => { setType(e.target.value as GameType); setText(""); }}>
-              {(Object.keys(GAME_LABELS) as GameType[]).map((t) => (
+              {(Object.keys(GAME_LABELS) as GameType[]).filter((t) => t !== "link").map((t) => (
                 <option key={t} value={t}>{GAME_LABELS[t]}</option>
               ))}
             </select>
@@ -116,9 +116,9 @@ export default function GameEditor({ initial }: { initial?: GameInitial }) {
           </>
         ) : (
           <>
-            <label className="label" htmlFor="body">{HELP[type].label}</label>
-            <textarea id="body" rows={12} className="input font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder={HELP[type].placeholder} />
-            <p className="text-sm text-slate-600">{HELP[type].tip}</p>
+            <label className="label" htmlFor="body">{HELP[type as Exclude<GameType, "quiz" | "link">].label}</label>
+            <textarea id="body" rows={12} className="input font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder={HELP[type as Exclude<GameType, "quiz" | "link">].placeholder} />
+            <p className="text-sm text-slate-600">{HELP[type as Exclude<GameType, "quiz" | "link">].tip}</p>
           </>
         )}
       </section>

@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const b = (await req.json().catch(() => ({}))) as { score?: number; durationMs?: number; detail?: unknown };
   const admin = createAdminClient();
   const { data: g } = await admin.from("game_sets").select("id, type, data, published").eq("id", id).maybeSingle();
-  if (!g || !g.published || g.type === "quiz") return fail("Không tìm thấy trò chơi.", 404);
+  if (!g || !g.published || g.type === "quiz" || g.type === "link") return fail("Không tìm thấy trò chơi.", 404);
 
   const duration = Math.round(Number(b.durationMs));
   if (!(duration >= 2000)) return fail("Kết quả không hợp lệ.");

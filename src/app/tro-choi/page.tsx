@@ -2,16 +2,16 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GAME_ICONS, GAME_LABELS, type GameType } from "@/lib/games";
+import { GAME_ICONS, GAME_LABELS, platformOf, type GameType } from "@/lib/games";
 import Leaderboard from "@/components/Leaderboard";
 import NicknameForm from "./NicknameForm";
 
-type Game = { id: string; title: string; type: GameType; grade: number; topic: string };
+type Game = { id: string; title: string; type: GameType; grade: number; topic: string; url: string | null };
 
 export default async function GamesPage() {
   const me = await requireProfile();
   const supabase = await createClient();
-  const { data } = await supabase.from("game_sets").select("id, title, type, grade, topic").eq("published", true).order("grade").order("title").limit(200);
+  const { data } = await supabase.from("game_sets").select("id, title, type, grade, topic, url").eq("published", true).order("grade").order("title").limit(200);
   const games = (data ?? []) as Game[];
 
   const admin = createAdminClient();
@@ -39,7 +39,7 @@ export default async function GamesPage() {
             <li key={g.id}>
               <Link href={`/tro-choi/${g.id}`} className="panel block h-full transition-colors hover:border-brand-500">
                 <p className="text-3xl" aria-hidden>{GAME_ICONS[g.type]}</p>
-                <p className="mt-2 text-xs font-semibold text-brand-600">{GAME_LABELS[g.type]} · Lớp {g.grade}{g.topic && ` · ${g.topic}`}</p>
+                <p className="mt-2 text-xs font-semibold text-brand-600">{g.type === "link" && g.url ? platformOf(g.url) : GAME_LABELS[g.type]} · Lớp {g.grade}{g.topic && ` · ${g.topic}`}</p>
                 <h2 className="mt-1 text-lg font-bold text-brand-900">{g.title}</h2>
                 {best.has(g.id) && <p className="mt-2 text-sm">Điểm cao nhất của em: <b className="text-brand-700">{best.get(g.id)}</b></p>}
               </Link>
@@ -48,7 +48,7 @@ export default async function GamesPage() {
         </ul>
       )}
 
-      {me.role === "student" && (
+      {me.role === "student" && games.some((g) => g.type !== "link") && (
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <Leaderboard classId={me.class_id} meId={me.id} title={`Bảng xếp hạng lớp ${me.classes?.name ?? ""}`} />
           <NicknameForm initial={me.nickname ?? ""} />

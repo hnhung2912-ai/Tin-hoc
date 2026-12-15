@@ -1,13 +1,14 @@
 import { norm, stripDiacritics } from "./text";
 
-export type GameType = "quiz" | "match" | "order" | "crossword";
+export type GameType = "quiz" | "match" | "order" | "crossword" | "link";
 export const GAME_LABELS: Record<GameType, string> = {
   quiz: "Trắc nghiệm tính giờ",
   match: "Ghép cặp",
   order: "Sắp xếp các bước",
   crossword: "Ô chữ",
+  link: "Trò chơi gắn link",
 };
-export const GAME_ICONS: Record<GameType, string> = { quiz: "⚡", match: "🧩", order: "🔢", crossword: "🔤" };
+export const GAME_ICONS: Record<GameType, string> = { quiz: "⚡", match: "🧩", order: "🔢", crossword: "🔤", link: "🔗" };
 
 export type QuizData = { count: number; seconds: number };
 export type MatchData = { pairs: { a: string; b: string }[] };
@@ -78,4 +79,45 @@ export function maxScore(type: GameType, data: unknown): number {
   if (type === "order") return ((data as OrderData).rounds?.length ?? 0) * 100;
   if (type === "crossword") return ((data as CrosswordData).rows?.length ?? 0) * 100 + 200;
   return 0;
+}
+
+export type LinkData = { note?: string };
+
+/** Chỉ nhận đường link https hợp lệ, trả về null nếu không đúng */
+export function safeUrl(raw: unknown): string | null {
+  try {
+    const u = new URL(String(raw ?? "").trim());
+    return u.protocol === "https:" && u.toString().length <= 500 ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const PLATFORMS: [RegExp, string][] = [
+  [/(^|\.)wordwall\.net$/, "Wordwall"],
+  [/(^|\.)learningapps\.org$/, "LearningApps"],
+  [/(^|\.)quizizz\.com$|(^|\.)wayground\.com$/, "Quizizz"],
+  [/(^|\.)kahoot\.(it|com)$/, "Kahoot!"],
+  [/(^|\.)blooket\.com$/, "Blooket"],
+  [/(^|\.)baamboozle\.com$/, "Baamboozle"],
+  [/(^|\.)educaplay\.com$/, "Educaplay"],
+  [/(^|\.)quizlet\.com$/, "Quizlet"],
+  [/(^|\.)gimkit\.com$/, "Gimkit"],
+  [/(^|\.)genial\.ly$|(^|\.)genially\.com$/, "Genially"],
+  [/(^|\.)liveworksheets\.com$/, "Liveworksheets"],
+  [/(^|\.)canva\.com$/, "Canva"],
+  [/(^|\.)h5p\.(org|com)$/, "H5P"],
+  [/(^|\.)wheelofnames\.com$/, "Wheel of Names"],
+];
+
+/** Đoán tên nền tảng từ đường link để hiển thị cho học sinh */
+export function platformOf(url: string): string {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === "docs.google.com" && url.includes("/forms")) return "Google Forms";
+    for (const [re, name] of PLATFORMS) if (re.test(host)) return name;
+    return host.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }

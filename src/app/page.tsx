@@ -5,7 +5,7 @@ const FEATURES = [
   { href: "/nop-bai", icon: "📤", title: "Nộp bài thực hành", text: "Tải lên file Word, PowerPoint, Excel, ảnh hoặc video. Xem điểm và nhận xét của thầy/cô ngay trên điện thoại.", span: "md:col-span-4" },
   { href: "/kiem-tra", icon: "⏱️", title: "Kiểm tra 15 phút", text: "Làm bài có đếm ngược, xem điểm khi thầy/cô cho phép.", span: "md:col-span-2" },
   { href: "/kien-thuc", icon: "📚", title: "Kiến thức trọng tâm", text: "Ôn lại ý chính từng bài, tải tài liệu, làm câu hỏi nhanh để tự kiểm tra.", span: "md:col-span-2" },
-  { href: "/tro-choi", icon: "🎮", title: "Ôn tập bằng trò chơi", text: "Trắc nghiệm tính giờ, ghép cặp, sắp xếp các bước, ô chữ. Leo bảng xếp hạng của lớp.", span: "md:col-span-2" },
+  { href: "/tro-choi", icon: "🎮", title: "Ôn tập bằng trò chơi", text: "Chơi các trò chơi ôn tập do thầy/cô chọn, học mà vui, nhớ bài lâu hơn.", span: "md:col-span-2" },
   { href: "/hoi-dap", icon: "🤖", title: "Hỏi trợ lý AI", text: "Chưa hiểu bài lúc không có thầy/cô? Hỏi ngay, trợ lý sẽ gợi ý từng bước.", span: "md:col-span-2" },
 ];
 
