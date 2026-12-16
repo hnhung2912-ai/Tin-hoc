@@ -10,6 +10,7 @@ type NavUser = { name: string; role: "student" | "teacher"; className: string | 
 const LINKS = [
   { href: "/", label: "Trang chủ" },
   { href: "/kien-thuc", label: "Kiến thức" },
+  { href: "/bai-giang", label: "Bài giảng" },
   { href: "/tro-choi", label: "Trò chơi" },
   { href: "/kiem-tra", label: "Kiểm tra 15 phút" },
   { href: "/nop-bai", label: "Nộp bài" },
@@ -32,7 +33,7 @@ export default function Navbar({ user }: { user: NavUser }) {
         </Link>
 
         {/* Menu máy tính */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Menu chính">
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Menu chính">
           {user &&
             links.map((l) => (
               <Link
@@ -63,7 +64,7 @@ export default function Navbar({ user }: { user: NavUser }) {
           )}
           {user && (
             <button
-              className="grid h-10 w-10 place-items-center rounded-xl border border-brand-200 lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-brand-200 xl:hidden"
               aria-label={open ? "Đóng menu" : "Mở menu"}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
@@ -76,7 +77,7 @@ export default function Navbar({ user }: { user: NavUser }) {
 
       {/* Menu điện thoại */}
       {user && open && (
-        <nav className="border-t border-brand-100 bg-white px-4 py-2 lg:hidden" aria-label="Menu chính">
+        <nav className="border-t border-brand-100 bg-white px-4 py-2 xl:hidden" aria-label="Menu chính">
           {links.map((l) => (
             <Link
               key={l.href}

@@ -6,6 +6,7 @@ const SECTIONS = [
   { href: "/quan-tri/lop-hoc", icon: "👥", title: "Lớp học và học sinh", text: "Nhập danh sách từ Excel, đặt lại mật khẩu" },
   { href: "/quan-tri/bai-tap", icon: "📤", title: "Giao bài và chấm bài", text: "Giao bài thực hành, chấm điểm, tải bài cả lớp" },
   { href: "/quan-tri/kien-thuc", icon: "📚", title: "Kiến thức trọng tâm", text: "Soạn bài, đính kèm tài liệu, câu hỏi nhanh" },
+  { href: "/quan-tri/bai-giang", icon: "🖥️", title: "Bài giảng điện tử", text: "Đăng bài giảng HTML tương tác, xem phiếu của học sinh" },
   { href: "/quan-tri/ngan-hang", icon: "🗂️", title: "Ngân hàng câu hỏi", text: "Thêm tay hoặc nhập từ Excel" },
   { href: "/quan-tri/kiem-tra", icon: "⏱️", title: "Kiểm tra 15 phút", text: "Tạo đề, xem điểm, xuất bảng điểm" },
   { href: "/quan-tri/tro-choi", icon: "🎮", title: "Trò chơi ôn tập", text: "Ghép cặp, sắp xếp, ô chữ, trắc nghiệm tính giờ" },
